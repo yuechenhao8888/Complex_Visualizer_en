@@ -125,21 +125,21 @@ void SetupTailwindSlateStyle() {
     style.WindowBorderSize = 1.0f;
     style.ScaleAllSizes(1.5f);
 
-    colors[ImGuiCol_WindowBg] = ImVec4(255.0f / 255.0f, 255.0f / 255.0f, 255.0f / 255.0f, 1.0f); // 纯白窗体底色
+    colors[ImGuiCol_WindowBg] = ImVec4(255.0f / 255.0f, 255.0f / 255.0f, 255.0f / 255.0f, 1.0f);
     colors[ImGuiCol_ChildBg] = ImVec4(255.0f / 255.0f, 255.0f / 255.0f, 255.0f / 255.0f, 1.0f);
-    colors[ImGuiCol_Border] = ImVec4(203.0f / 255.0f, 213.0f / 255.0f, 225.0f / 255.0f, 1.0f); // Slate-300 框边
-    colors[ImGuiCol_FrameBg] = ImVec4(248.0f / 255.0f, 250.0f / 255.0f, 252.0f / 255.0f, 1.0f); // 输入框自适应极浅灰
+    colors[ImGuiCol_Border] = ImVec4(203.0f / 255.0f, 213.0f / 255.0f, 225.0f / 255.0f, 1.0f);
+    colors[ImGuiCol_FrameBg] = ImVec4(248.0f / 255.0f, 250.0f / 255.0f, 252.0f / 255.0f, 1.0f);
 
-    colors[ImGuiCol_Text] = ImVec4(0.0f / 255.0f, 0.0f / 255.0f, 0.0f / 255.0f, 1.0f);       // 纯黑文本
-    colors[ImGuiCol_TextDisabled] = ImVec4(71.0f / 255.0f, 85.0f / 255.0f, 105.0f / 255.0f, 1.0f);   // 强对比深灰
+    colors[ImGuiCol_Text] = ImVec4(0.0f / 255.0f, 0.0f / 255.0f, 0.0f / 255.0f, 1.0f);
+    colors[ImGuiCol_TextDisabled] = ImVec4(71.0f / 255.0f, 85.0f / 255.0f, 105.0f / 255.0f, 1.0f);
 
-    colors[ImGuiCol_Button] = ImVec4(67.0f / 255.0f, 56.0f / 255.0f, 202.0f / 255.0f, 1.0f);   // Indigo-700 经典深靛蓝
-    colors[ImGuiCol_ButtonHovered] = ImVec4(79.0f / 255.0f, 70.0f / 255.0f, 229.0f / 255.0f, 1.0f);   // Indigo-600 悬浮高亮蓝
-    colors[ImGuiCol_ButtonActive] = ImVec4(55.0f / 255.0f, 48.0f / 255.0f, 163.0f / 255.0f, 1.0f);   // Indigo-800 按下深靛蓝
+    colors[ImGuiCol_Button] = ImVec4(67.0f / 255.0f, 56.0f / 255.0f, 202.0f / 255.0f, 1.0f);
+    colors[ImGuiCol_ButtonHovered] = ImVec4(79.0f / 255.0f, 70.0f / 255.0f, 229.0f / 255.0f, 1.0f);
+    colors[ImGuiCol_ButtonActive] = ImVec4(55.0f / 255.0f, 48.0f / 255.0f, 163.0f / 255.0f, 1.0f);
 
-    colors[ImGuiCol_TitleBg] = ImVec4(241.0f / 255.0f, 245.0f / 255.0f, 249.0f / 255.0f, 1.0f); // Title浅石板灰
+    colors[ImGuiCol_TitleBg] = ImVec4(241.0f / 255.0f, 245.0f / 255.0f, 249.0f / 255.0f, 1.0f);
     colors[ImGuiCol_TitleBgActive] = ImVec4(226.0f / 255.0f, 232.0f / 255.0f, 240.0f / 255.0f, 1.0f);
-    colors[ImGuiCol_CheckMark] = ImVec4(67.0f / 255.0f, 56.0f / 255.0f, 202.0f / 255.0f, 1.0f);   // 钩钩颜色同步为靛蓝
+    colors[ImGuiCol_CheckMark] = ImVec4(67.0f / 255.0f, 56.0f / 255.0f, 202.0f / 255.0f, 1.0f);
     colors[ImGuiCol_FrameBgHovered] = ImVec4(226.0f / 255.0f, 232.0f / 255.0f, 240.0f / 255.0f, 1.0f);
     colors[ImGuiCol_FrameBgActive] = ImVec4(203.0f / 255.0f, 213.0f / 255.0f, 225.0f / 255.0f, 1.0f);
 }
@@ -257,7 +257,7 @@ int main() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(1600, 960, "复变函数可视化计算器", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1600, 960, "Complex Function Visualizer", nullptr, nullptr);
     if (!window) { glfwTerminate(); return -1; }
     glfwMakeContextCurrent(window);
     glfwSetScrollCallback(window, scroll_callback);
@@ -360,9 +360,9 @@ int main() {
         // ====================
         ImGui::SetNextWindowPos(ImVec2(5, 5), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(sideBarWidth, 200), ImGuiCond_Always);
-        ImGui::Begin("函数配置与预设", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
+        ImGui::Begin("Function Config & Presets", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
 
-        ImGui::Text("输入函数表达式 f(z) =");
+        ImGui::Text("Input expression f(z) =");
         ImGui::SetNextItemWidth(-1);
 
         if (!isValidFormula) ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(254.0f / 255.0f, 226.0f / 255.0f, 226.0f / 255.0f, 1.0f));
@@ -389,7 +389,7 @@ int main() {
         // ====================
         ImGui::SetNextWindowPos(ImVec2(5, 210), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(sideBarWidth, 125), ImGuiCond_Always);
-        ImGui::Begin("指针位置", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
+        ImGui::Begin("Cursor Position", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
 
         double z_r = std::sqrt(cached_z_re * cached_z_re + cached_z_im * cached_z_im);
         double z_pi_angle = std::atan2(cached_z_im, cached_z_re) / PI;
@@ -410,29 +410,29 @@ int main() {
         // ====================
         ImGui::SetNextWindowPos(ImVec2(5, 340), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(sideBarWidth, 265), ImGuiCond_Always);
-        ImGui::Begin("渲染模式", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
+        ImGui::Begin("Rendering Mode", nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar);
 
-        if (ImGui::RadioButton("极坐标", &colorMode, 0)) {}
+        if (ImGui::RadioButton("Polar", &colorMode, 0)) {}
         ImGui::SameLine(180);
-        if (ImGui::RadioButton("直角坐标", &colorMode, 1)) {}
+        if (ImGui::RadioButton("Cartesian", &colorMode, 1)) {}
 
         ImGui::Spacing(); ImGui::Separator();
         if (colorMode == 0) {
-            ImGui::Text("极坐标参数:");
+            ImGui::Text("Polar Parameters:");
             bool contoursBool = (showContours == 1);
-            if (ImGui::Checkbox("显示模等高线", &contoursBool)) showContours = contoursBool ? 1 : 0;
+            if (ImGui::Checkbox("Show Modulus Contours", &contoursBool)) showContours = contoursBool ? 1 : 0;
         }
         else {
-            ImGui::Text("直角坐标参数:");
-            ImGui::RadioButton("正弦波", &cartesianStyle, 0); ImGui::SameLine(180);
-            ImGui::RadioButton("线性折叠", &cartesianStyle, 1);
+            ImGui::Text("Cartesian Parameters:");
+            ImGui::RadioButton("Sine Wave", &cartesianStyle, 0); ImGui::SameLine(180);
+            ImGui::RadioButton("Linear Modulo", &cartesianStyle, 1);
             bool blueSignBool = (useBlueSign == 1);
-            if (ImGui::Checkbox("启用蓝色象限指示分量", &blueSignBool)) useBlueSign = blueSignBool ? 1 : 0;
+            if (ImGui::Checkbox("Enable Blue Quadrant Indicator", &blueSignBool)) useBlueSign = blueSignBool ? 1 : 0;
         }
         ImGui::Separator();
 
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
-        if (ImGui::Button("重置视图", ImVec2(-1, 36))) {
+        if (ImGui::Button("Reset View", ImVec2(-1, 36))) {
             centerX = 0.0; centerY = 0.0; zoom = 150.0f;
         }
         ImGui::PopStyleColor();
@@ -442,7 +442,7 @@ int main() {
         ImGui::SetNextWindowPos(ImVec2(5, 610), ImGuiCond_Always);
         ImGui::SetNextWindowSize(ImVec2(sideBarWidth, 345), ImGuiCond_Always);
 
-        std::string legendTitle = (colorMode == 0) ? "图例 (极坐标)" : "图例 (直角坐标)";
+        std::string legendTitle = (colorMode == 0) ? "Legend (Polar)" : "Legend (Cartesian)";
         ImGui::Begin(legendTitle.c_str(), nullptr, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove);
 
         ImDrawList* legendDrawList = ImGui::GetWindowDrawList();
@@ -450,7 +450,7 @@ int main() {
         float availW = ImGui::GetContentRegionAvail().x;
 
         if (colorMode == 0) {
-            ImGui::Text("明暗 = 模长");
+            ImGui::Text("Brightness = Modulus");
 
             ImVec2 barPos = ImGui::GetCursorScreenPos();
             float barH = 26.0f;
@@ -494,11 +494,11 @@ int main() {
             ImGui::SetCursorScreenPos(ImVec2(wCenter.x - wRadius - 22, wCenter.y - 12)); ImGui::Text("π");
             ImGui::SetCursorScreenPos(ImVec2(wCenter.x - 26, wCenter.y + wRadius + 4)); ImGui::Text("-π/2");
 
-            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 0.0f)); ImGui::Text("色相 = 辐角");
-            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 30.0f)); ImGui::Text("红: 0 (1+)");
-            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 60.0f)); ImGui::Text("青: π (1-)");
-            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 90.0f)); ImGui::Text("绿: π/2 (i+)");
-            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 120.0f)); ImGui::Text("紫: -π/2 (i-)");
+            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 0.0f)); ImGui::Text("Hue = Argument");
+            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 30.0f)); ImGui::Text("Red: 0 (1+)");
+            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 60.0f)); ImGui::Text("Cyan: π (1-)");
+            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 90.0f)); ImGui::Text("Green: π/2 (i+)");
+            ImGui::SetCursorScreenPos(ImVec2(startPos.x + 10.0f, startPos.y + wheelOffsetY + 120.0f)); ImGui::Text("Purple: -π/2 (i-)");
         }
         else {
             float previewH = 75.0f;

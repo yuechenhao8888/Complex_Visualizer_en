@@ -60,7 +60,7 @@ public:
 
     std::complex<double> evaluate(std::complex<double> z) override {
         auto v = child->evaluate(z);
-        // C++ 标准库 <complex> 完整支持所有初等复数运算
+        // C++ 标准库 <complex>
         if (name == "sin")   return std::sin(v);
         if (name == "cos")   return std::cos(v);
         if (name == "tan")   return std::tan(v);
@@ -176,7 +176,7 @@ std::shared_ptr<ASTNode> ComplexParser::parseFactor() {
         get();
         auto node = parseExpression();
         skipWhitespace();
-        if (get() != ')') throw std::runtime_error("括号不匹配");
+        if (get() != ')') throw std::runtime_error("Mismatched parentheses");
         return node;
     }
     if (c == 'z' || c == 'Z') {
@@ -199,7 +199,7 @@ std::shared_ptr<ASTNode> ComplexParser::parseFactor() {
         if (peek() == '(') {
             get();
             auto child = parseExpression();
-            if (get() != ')') throw std::runtime_error("函数括号不匹配");
+            if (get() != ')') throw std::runtime_error("Mismatched function parentheses");
             if (funcName == "sin" || funcName == "cos" || funcName == "tan" ||
                 funcName == "sinh" || funcName == "cosh" || funcName == "tanh" ||
                 funcName == "asin" || funcName == "acos" || funcName == "atan" ||
@@ -209,5 +209,5 @@ std::shared_ptr<ASTNode> ComplexParser::parseFactor() {
             }
         }
     }
-    throw std::runtime_error("未知语法错误");
+    throw std::runtime_error("Unknown syntax error");
 }
