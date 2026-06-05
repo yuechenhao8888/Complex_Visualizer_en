@@ -10,11 +10,9 @@ This project dynamically constructs an **Abstract Syntax Tree (AST)** by parsing
 
 This engine transforms abstract complex-valued functions $f(z)$ into intuitive, interactive visual maps. By mapping the properties of complex numbers (modulus and argument) to visual attributes (brightness and hue/color channels), it allows you to explore the geometric behavior of functions seamlessly.
 
-![Domain Coloring Example 1](images/demo_polar.png) 
-*Explore poles, zeros, and branch cuts in Polar Domain Coloring mode.*
+![Domain Coloring Example 1](images/sin_z.png) 
 
-![Cartesian Mapping Example](images/demo_cartesian.png)
-*Visualize the real and imaginary components through Cartesian grid interference patterns.*
+![Cartesian Mapping Example](images/atan_z.png)
 
 **Key Capabilities:**
 * **Real-time Interaction:** Pan, zoom, and explore the complex plane at a buttery smooth 60+ FPS, completely unhindered by calculation bottlenecks.
