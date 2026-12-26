@@ -1,168 +1,232 @@
 #version 330 core
-out vec4 FragColor;
-in vec2 TexCoords; 
+#ifdef USE_FP64
+#extension GL_ARB_gpu_shader_fp64 : require
+#define Real double
+#define Complex dvec2
+#define NUM(x) x ## LF
+#else
+#define Real float
+#define Complex vec2
+#define NUM(x) x
+#endif
 
-uniform vec2 u_center;       
-uniform float u_zoom;        
-uniform vec2 u_screenSize;   
+out vec4 FragColor;
+in vec2 TexCoords;
+uniform vec2 u_center;
+uniform vec2 u_centerLow;
+uniform float u_zoom;
+uniform vec2 u_screenSize;
 uniform int u_colorMode;
-uniform int u_showContours;  
+uniform int u_showContours;
 uniform int u_cartesianStyle;
-uniform int u_useBlueSign;   
+uniform int u_useBlueSign;
 
 #define PI 3.14159265359
 
-// 计算两个复数的加法
-vec2 complex_add(vec2 c1, vec2 c2) { 
-    return c1 + c2;
+bool invalid = false;
+
+Complex undefinedValue() {
+    invalid = true;
+    return Complex(uintBitsToFloat(0x7fc00000u));
 }
 
-// 计算两个复数的减法
-vec2 complex_sub(vec2 c1, vec2 c2) { 
-    return c1 - c2;
+Real magnitude(Complex c) {
+    Real m = max(abs(c.x), abs(c.y));
+    if (m == 0.0) return Real(0.0);
+    Complex scaled = c / m;
+    return m * sqrt(dot(scaled, scaled));
 }
 
-// 计算两个复数的乘法
-vec2 complex_mul(vec2 c1, vec2 c2) { 
-    return vec2(c1.x * c2.x - c1.y * c2.y, c1.x * c2.y + c1.y * c2.x);
+float angleOf(Complex c) {
+    if (c.y == 0.0) return c.x < 0.0 ? PI : 0.0;
+    if (c.x == 0.0) return c.y < 0.0 ? -PI * 0.5 : PI * 0.5;
+    return atan(float(c.y), float(c.x));
 }
 
-// 计算两个复数的除法
-vec2 complex_div(vec2 c1, vec2 c2) {
-    float denom = c2.x * c2.x + c2.y * c2.y;
-    return vec2(c1.x * c2.x + c1.y * c2.y, c1.y * c2.x - c1.x * c2.y) / denom;
+Complex complex_add(Complex a, Complex b) {
+    return a + b;
 }
 
-// 计算复数的指数函数
-vec2 complex_exp(vec2 c) { 
-    return exp(c.x) * vec2(cos(c.y), sin(c.y));
+Complex complex_sub(Complex a, Complex b) {
+    return a - b;
 }
 
-// 计算复数的自然对数函数
-vec2 complex_log(vec2 c) { 
-    return vec2(log(length(c) + 1e-9), atan(c.y, c.x)); 
+Complex complex_mul(Complex a, Complex b) {
+    return Complex(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
 }
 
-// 计算复数的常用对数函数
-vec2 complex_log10(vec2 c) { 
+Complex complex_div(Complex a, Complex b) {
+    Real m = max(abs(b.x), abs(b.y));
+    if (m == 0.0) return undefinedValue();
+    a /= m;
+    b /= m;
+    return Complex(dot(a, b), a.y * b.x - a.x * b.y) / dot(b, b);
+}
+
+Complex complex_exp(Complex c) {
+    if (any(isnan(c)) || any(isinf(c))) return undefinedValue();
+    float r = exp(float(c.x));
+    if (isinf(r)) return undefinedValue();
+    if (r == 0.0) return Complex(0.0);
+    return Complex(r * vec2(cos(float(c.y)), sin(float(c.y))));
+}
+
+Complex complex_log(Complex c) {
+    Real m = max(abs(c.x), abs(c.y));
+    if (m == 0.0) return undefinedValue();
+    Complex scaled = c / m;
+    float logR = log(float(m)) + 0.5 * log(float(dot(scaled, scaled)));
+    if (isinf(logR)) return undefinedValue();
+    return Complex(logR, angleOf(scaled));
+}
+
+Complex complex_log10(Complex c) {
     return complex_log(c) / log(10.0);
 }
 
-// 计算复数的幂函数
-vec2 complex_pow(vec2 c, float p) {
-    float r = pow(length(c) + 1e-9, p);
-    float t = atan(c.y, c.x) * p;
-    return vec2(r * cos(t), r * sin(t));
+Complex complex_pow(Complex a, Complex b) {
+    if (a == Complex(0.0)) {
+        if (b.x > 0.0) return Complex(0.0);
+        return undefinedValue();
+    }
+    if (b == Complex(2.0, 0.0)) return complex_mul(a, a);
+    return complex_exp(complex_mul(b, complex_log(a)));
 }
 
-// 计算复数的平方根函数
-vec2 complex_sqrt(vec2 c) {
-    float r = length(c);
-    float re = sqrt(max(0.0, (r + c.x) * 0.5));
-    float im = sqrt(max(0.0, (r - c.x) * 0.5));
-    if (c.y < 0.0) im = -im;
-    return vec2(re, im);
+Complex complex_sqrt(Complex c) {
+    if (c == Complex(0.0)) return Complex(0.0);
+    Real t = sqrt(magnitude(c) * 0.5 + abs(c.x) * 0.5);
+    if (c.x >= 0.0) return Complex(t, c.y / (2.0 * t));
+    return Complex(abs(c.y) / (2.0 * t), c.y < 0.0 ? -t : t);
 }
 
-// 计算复数的正弦函数
-vec2 complex_sin(vec2 c) { 
-    return vec2(sin(c.x) * cosh(c.y), cos(c.x) * sinh(c.y));
+Complex complex_sin(Complex c) {
+    vec2 v = vec2(c);
+    if (abs(v.y) > 88.7) return undefinedValue();
+    return Complex(sin(v.x) * cosh(v.y), cos(v.x) * sinh(v.y));
 }
 
-// 计算复数的余弦函数
-vec2 complex_cos(vec2 c) { 
-    return vec2(cos(c.x) * cosh(c.y), -sin(c.x) * sinh(c.y)); 
+Complex complex_cos(Complex c) {
+    vec2 v = vec2(c);
+    if (abs(v.y) > 88.7) return undefinedValue();
+    return Complex(cos(v.x) * cosh(v.y), -sin(v.x) * sinh(v.y));
 }
 
-// 计算复数的正切函数
-vec2 complex_tan(vec2 c) { 
+Complex complex_tan(Complex c) {
+    Real halfPi = NUM(1.5707963267948966);
+    Real pole = (2.0 * floor(abs(c.x) / (2.0 * halfPi)) + 1.0) * halfPi;
+    Real delta = abs(c.x) - pole;
+#ifdef USE_FP64
+    if (c.y == 0.0 && abs(delta) <= pole * 5e-16) return undefinedValue();
+#else
+    if (c.y == 0.0 && abs(delta) <= min(1e-5, pole * 1.2e-7)) return undefinedValue();
+#endif
+    if (abs(c.y) > 20.0) return Complex(0.0, sign(c.y));
+    if (abs(delta) < 0.001 && abs(c.y) < 0.001) {
+        Complex offset = Complex(sign(c.x) * delta, c.y);
+        return offset / 3.0 - complex_div(Complex(1.0, 0.0), offset);
+    }
     return complex_div(complex_sin(c), complex_cos(c));
 }
 
-// 计算复数的双曲正弦函数
-vec2 complex_sinh(vec2 c) { 
-    return vec2(sinh(c.x) * cos(c.y), cosh(c.x) * sin(c.y));
+Complex complex_sinh(Complex c) {
+    return complex_sin(c.yx).yx;
 }
 
-// 计算复数的双曲余弦函数
-vec2 complex_cosh(vec2 c) { 
-    return vec2(cosh(c.x) * cos(c.y), sinh(c.x) * sin(c.y)); 
+Complex complex_cosh(Complex c) {
+    return complex_cos(Complex(c.y, -c.x));
 }
 
-// 计算复数的双曲正切函数
-vec2 complex_tanh(vec2 c) { 
-    return complex_div(complex_sinh(c), complex_cosh(c));
+Complex complex_tanh(Complex c) {
+    return complex_tan(c.yx).yx;
 }
 
-// 计算复数的反正弦函数
-vec2 complex_asin(vec2 c) {
-    vec2 z2 = complex_mul(c, c);
-    vec2 one_minus_z2 = complex_sub(vec2(1.0, 0.0), z2);
-    vec2 sqrt_one_minus_z2 = complex_sqrt(one_minus_z2);
-    vec2 iz = vec2(-c.y, c.x);
-    vec2 sum = complex_add(iz, sqrt_one_minus_z2);
-    vec2 log_sum = complex_log(sum);
-    return vec2(log_sum.y, -log_sum.x);
+Complex complex_asin(Complex c) {
+    Complex v = Complex(c.x, -abs(c.y));
+    Complex root = complex_sqrt(Complex(1.0, 0.0) - complex_mul(v, v));
+    if (c.y == 0.0 && c.x < -1.0) root.y = -root.y;
+    Complex l = complex_log(Complex(-v.y, v.x) + root);
+    return Complex(l.y, c.y < 0.0 ? -l.x : l.x);
 }
 
-// 计算复数的反余弦函数
-vec2 complex_acos(vec2 c) {
-    return complex_sub(vec2(PI * 0.5, 0.0), complex_asin(c));
+Complex complex_acos(Complex c) {
+    return Complex(PI * 0.5, 0.0) - complex_asin(c);
 }
 
-// 计算复数的反正切函数
-vec2 complex_atan(vec2 c) {
-    vec2 i_plus_z = complex_add(vec2(0.0, 1.0), c);
-    vec2 i_minus_z = complex_sub(vec2(0.0, 1.0), c);
-    vec2 log1 = complex_log(i_plus_z);
-    vec2 log2 = complex_log(i_minus_z);
-    vec2 diff = complex_sub(log1, log2);
+Complex complex_atan(Complex c) {
+    if (c.x == 0.0 && abs(c.y) == 1.0) return undefinedValue();
+    Complex diff = complex_log(Complex(c.x, 1.0 + c.y)) - complex_log(Complex(-c.x, 1.0 - c.y));
     diff.y = mod(diff.y + PI, 2.0 * PI) - PI;
-    return vec2(-diff.y * 0.5, diff.x * 0.5);
+    if (c.x == 0.0) diff.y = abs(c.y) > 1.0 ? -PI : 0.0;
+    return Complex(-diff.y * 0.5, diff.x * 0.5);
 }
 
-// 动态解析用户输入的复变函数表达式
-vec2 evaluate_fz(vec2 z) {
+Complex complex_abs(Complex c) {
+    return Complex(magnitude(c), 0.0);
+}
+
+Complex complex_arg(Complex c) {
+    if (c == Complex(0.0)) return undefinedValue();
+    return Complex(angleOf(c), 0.0);
+}
+
+Complex complex_conj(Complex c) {
+    return Complex(c.x, -c.y);
+}
+
+Complex complex_re(Complex c) {
+    return Complex(c.x, 0.0);
+}
+
+Complex complex_im(Complex c) {
+    return Complex(c.y, 0.0);
+}
+
+Complex evaluate_fz(Complex z) {
     return USER_EXPRESSION_PLACEHOLDER;
 }
 
-// 将色相角度转换为红绿蓝颜色分量
 float hue2rgb(float p, float q, float t) {
     if (t < 0.0) t += 1.0;
     if (t > 1.0) t -= 1.0;
-    if (t < 1.0/6.0) return p + (q - p) * 6.0 * t;
-    if (t < 1.0/2.0) return q;
-    if (t < 2.0/3.0) return p + (q - p) * (2.0/3.0 - t) * 6.0;
+    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;
+    if (t < 1.0 / 2.0) return q;
+    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;
     return p;
 }
 
-// 将格式化的色彩空间转换为红绿蓝颜色向量
 vec3 hslToRgb(float h, float s, float l) {
     if (s == 0.0) return vec3(l);
     float q = l < 0.5 ? l * (1.0 + s) : l + s - l * s;
     float p = 2.0 * l - q;
-    float r = hue2rgb(p, q, h / 360.0 + 1.0/3.0);
+    float r = hue2rgb(p, q, h / 360.0 + 1.0 / 3.0);
     float g = hue2rgb(p, q, h / 360.0);
-    float b = hue2rgb(p, q, h / 360.0 - 1.0/3.0);
+    float b = hue2rgb(p, q, h / 360.0 - 1.0 / 3.0);
     return vec3(r, g, b);
 }
 
-// 程序主渲染管线函数
 void main() {
-    vec2 absCoord = TexCoords * u_screenSize;
-    vec2 cx = u_screenSize * 0.5;
-    float re = (absCoord.x - cx.x) / u_zoom + u_center.x;
-    float im = (absCoord.y - cx.y) / u_zoom + u_center.y; 
-    vec2 z = vec2(re, im);
-    vec2 fz = evaluate_fz(z);
+    Complex offset = Complex((TexCoords - 0.5) * u_screenSize) / Real(u_zoom);
+    Complex z = Complex(u_center) + (Complex(u_centerLow) + offset);
+    vec2 fz = vec2(evaluate_fz(z));
+
+    if (invalid || any(isnan(fz)) || any(isinf(fz))) {
+        FragColor = vec4(0.15, 0.15, 0.18, 1.0);
+        return;
+    }
+
     vec3 finalColor = vec3(0.0);
     if (u_colorMode == 0) {
-        float r = length(fz);
-        float theta = atan(fz.y, fz.x);
+        float r = float(magnitude(Complex(fz)));
+        if (isinf(r)) {
+            FragColor = vec4(0.15, 0.15, 0.18, 1.0);
+            return;
+        }
+        float theta = angleOf(Complex(fz));
         float hue = theta * 180.0 / PI;
         if (hue < 0.0) hue += 360.0;
         float l = 0.5;
-        if (u_showContours == 1) {
+        if (r > 0.0 && u_showContours == 1) {
             float logR = log(r + 1e-9);
             float contour = 0.5 + 0.5 * sin(10.0 * logR);
             l = 0.3 + 0.4 * pow(r / (r + 1.0), 0.2) * contour;
@@ -172,8 +236,8 @@ void main() {
         }
         finalColor = hslToRgb(hue, 1.0, l);
     } else {
-        float a = fz.x;
-        float b = fz.y;
+        float a = mod(abs(fz.x), 2.0) * sign(fz.x);
+        float b = mod(abs(fz.y), 2.0) * sign(fz.y);
         float rawR, rawG, rawB;
         if (u_cartesianStyle == 0) {
             rawR = 255.0 * (1.0 - sin(abs(a * PI))) / 2.0;
@@ -183,9 +247,9 @@ void main() {
             rawG = mod(abs(b * 128.0), 256.0);
         }
         if (u_useBlueSign == 1) {
-            if (a >= 0.0 && b >= 0.0)       rawB = 0.0;
-            else if (a < 0.0 && b >= 0.0)  rawB = 120.0;
-            else if (a < 0.0 && b < 0.0)   rawB = 200.0;
+            if (fz.x >= 0.0 && fz.y >= 0.0)       rawB = 0.0;
+            else if (fz.x < 0.0 && fz.y >= 0.0)  rawB = 120.0;
+            else if (fz.x < 0.0 && fz.y < 0.0)   rawB = 200.0;
             else                            rawB = 255.0;
         } else {
             rawB = 0.0;
