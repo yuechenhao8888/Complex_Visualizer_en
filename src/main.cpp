@@ -10,6 +10,8 @@
 #include "ThirdPartyLicenses.h"
 
 #ifdef _WIN32
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
 #include <shellapi.h>
 #endif
 
@@ -1084,6 +1086,23 @@ int main(int argc, char** argv) {
         glfwTerminate();
         return -1;
     }
+#ifdef _WIN32
+    if (HWND hwnd = glfwGetWin32Window(window)) {
+        HINSTANCE hInst = GetModuleHandleW(nullptr);
+        HICON hIconBig = static_cast<HICON>(LoadImageW(
+            hInst, MAKEINTRESOURCEW(101), IMAGE_ICON,
+            GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_SHARED));
+        HICON hIconSmall = static_cast<HICON>(LoadImageW(
+            hInst, MAKEINTRESOURCEW(101), IMAGE_ICON,
+            GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED));
+        if (hIconBig) {
+            SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hIconBig));
+        }
+        if (hIconSmall) {
+            SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hIconSmall));
+        }
+    }
+#endif
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1);
     glfwSetWindowRefreshCallback(window, [](GLFWwindow*) { g_app.pendingFrames = 2; });

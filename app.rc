@@ -1,0 +1,34 @@
+#include <winver.h>
+
+101 ICON "Complex_Visualizer.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 2,1,0,0
+ PRODUCTVERSION 2,1,0,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", "Complex Function Visualizer"
+            VALUE "FileVersion", "2.1.0.0"
+            VALUE "InternalName", "ComplexVisualizer"
+            VALUE "OriginalFilename", "ComplexVisualizer.exe"
+            VALUE "ProductName", "Complex Function Visualizer"
+            VALUE "ProductVersion", "2.1"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

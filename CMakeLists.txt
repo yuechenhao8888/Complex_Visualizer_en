@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(ComplexVisualizer CXX)
+project(ComplexVisualizer VERSION 2.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,6 +43,11 @@ set(SRC_FILES
     "src/ThirdPartyLicenses.h"
     "${EMBEDDED_SHADER_HEADER}"
 )
+
+if(WIN32)
+    enable_language(RC)
+    list(APPEND SRC_FILES "app.rc")
+endif()
 
 add_executable(ComplexVisualizer ${SRC_FILES})
 target_include_directories(ComplexVisualizer PRIVATE "${GENERATED_DIR}")

@@ -15,7 +15,7 @@
 #include <windows.h>
 #endif
 
-inline constexpr const char* kAppVersion = "2.0";
+inline constexpr const char* kAppVersion = "2.1";
 
 enum class Language {
     ZH,
